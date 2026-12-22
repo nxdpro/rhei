@@ -1,0 +1,10 @@
+{
+  "name": "rhei",
+  "version": "1.0.0",
+  "description": "Animated diagrams from a few lines of text, saved as SVG files that move inside a GitHub README.",
+  "author": { "name": "NXDPRO", "url": "https://github.com/nxdpro" },
+  "homepage": "https://nxdpro.github.io/rhei/",
+  "repository": "https://github.com/nxdpro/rhei",
+  "license": "MIT",
+  "keywords": ["diagram", "animated-svg", "readme", "mermaid", "architecture"]
+}

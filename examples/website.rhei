@@ -1,0 +1,10 @@
+# What happens when you open a website
+
+Browser -> DNS: where is example.com?
+DNS --> Browser: here is its address
+Browser -> CDN: GET /
+CDN -> Server: not in cache yet
+Server -> Database: load the page
+Database --> Server
+Server --> CDN: HTML
+CDN --> Browser: HTML, now cached

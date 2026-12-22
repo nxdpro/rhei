@@ -1,0 +1,9 @@
+# Checkout
+
+Customer -> Shop: taps “Buy”
+Shop -> API: POST /orders
+API -> Postgres: save the order
+API -> Stripe: charge the card
+Stripe --> API: paid
+API -> Queue: order.paid
+Queue -> Email, Warehouse

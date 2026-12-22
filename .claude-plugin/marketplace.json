@@ -1,0 +1,12 @@
+{
+  "name": "rhei",
+  "description": "Type arrows, get a living diagram.",
+  "owner": { "name": "NXDPRO", "url": "https://github.com/nxdpro" },
+  "plugins": [
+    {
+      "name": "rhei",
+      "source": "./",
+      "description": "Animated diagrams from a few lines of text, saved as SVG files that move inside a GitHub README."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "rhei",
+  "version": "1.0.0",
+  "description": "Type arrows, get a living diagram. Animated SVG that plays in a GitHub README, with no JavaScript and no dependencies.",
+  "keywords": ["diagram", "animated-svg", "svg", "readme", "mermaid", "flowchart", "architecture-diagram", "sequence-diagram", "diagram-as-code", "gif"],
+  "homepage": "https://nxdpro.github.io/rhei/",
+  "repository": { "type": "git", "url": "git+https://github.com/nxdpro/rhei.git" },
+  "license": "MIT",
+  "main": "rhei.js",
+  "bin": { "rhei": "cli.js" },
+  "files": ["rhei.js", "cli.js", "THIRD-PARTY.md"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "examples": "node cli.js examples/*.rhei && for t in cyclades aegean attic olive marble obsidian; do node cli.js examples/looks/look.rhei --theme $t --numbers off -o examples/looks/$t.svg; done"
+  }
+}

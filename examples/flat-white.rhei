@@ -1,0 +1,8 @@
+# One flat white, please
+@theme attic
+
+Guest -> Barista: “Flat white?”
+Barista -> Espresso machine: 18 g, 25 seconds
+Barista -> Milk: steam to 60°
+Espresso machine, Milk -> Cup
+Cup -> Guest: hot, not burnt

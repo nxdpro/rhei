@@ -1,0 +1,11 @@
+@theme aegean
+@play flow
+
+User -> Gateway
+Gateway -> Auth, Catalog, Orders
+Auth -> Redis
+Catalog -> Search, Postgres
+Orders -> Postgres, Kafka
+Kafka -> Billing, Shipping, Analytics
+Billing -> Stripe
+Analytics -> Snowflake

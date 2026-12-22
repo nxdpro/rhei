@@ -1,0 +1,10 @@
+# How a chatbot answers from your documents
+@theme olive
+
+You -> App: “What is our refund policy?”
+App -> Embeddings: turn it into numbers
+Embeddings -> Vector DB: find similar pages
+Vector DB --> App: 3 best pages
+App -> LLM: question + pages
+LLM --> App: answer
+App --> You: “30 days, no questions asked”

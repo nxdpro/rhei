@@ -1,0 +1,7 @@
+# From commit to production
+@theme obsidian
+
+Developer -> GitHub: git push
+GitHub -> Tests, Lint, Build
+Tests, Lint, Build -> Approval?
+Approval? -> Staging -> Production

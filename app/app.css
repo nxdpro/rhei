@@ -1,0 +1,258 @@
+/* Rhei playground. Left you type, right it flows. The colours of the page are
+   the colours of the picture: app.js copies them from the chosen look. */
+
+@font-face { font-family: Commissioner; src: url(fonts/commissioner-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD }
+@font-face { font-family: Commissioner; src: url(fonts/commissioner-greek.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF }
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --ink: #0b1f52; --text: #3b4a70; --line: #a9b6d3; --edge: #d9e1f2; --drop: #db1e7a; --on: #ffffff; --mark: var(--drop);
+  --panel: #1f4fd8; --panel-ink: #ffffff; --panel-soft: #d6e1ff; --accent: #ffc8e1; --lit: #193fad;
+  --veil: color-mix(in srgb, var(--panel-ink) 14%, transparent);
+  --gut: clamp(18px, 2.6vw, 44px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #081230; --ink: #eef3ff; --text: #b7c4ea; --line: #4a5e9c; --edge: #1c2b5c; --drop: #ff5fa8; --on: #2a0418;
+    --panel: #2450d0; --panel-ink: #ffffff; --panel-soft: #d6e1ff; --accent: #ffc8e1; --lit: #1d40a6;
+  }
+}
+
+*, ::before, ::after { box-sizing: border-box; min-width: 0 }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--bg) }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.55 Commissioner, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow-x: clip }
+h1, h2, p, ol, pre { margin: 0 }
+h1, h2 { font-weight: 700; line-height: 1.08; letter-spacing: -.01em; text-wrap: balance }
+h1 { font-size: clamp(27px, 2.5vw, 38px) }
+h2 { font-size: clamp(27px, 2.7vw, 40px) }
+a { color: inherit; text-underline-offset: 3px }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; overflow-wrap: anywhere }
+button, select, input, textarea { font: inherit; color: inherit }
+button, .pick select, nav a { min-height: 44px; border: 0; border-radius: 12px; cursor: pointer; touch-action: manipulation }
+button { background: none; padding: 0 16px; font-weight: 600 }
+button:disabled { opacity: .4; cursor: default }
+svg { display: block }
+[hidden] { display: none !important }
+:focus-visible { outline: 3px solid var(--drop); outline-offset: 2px }
+.intro :focus-visible, .write :focus-visible, .say :focus-visible, footer :focus-visible { outline-color: var(--accent) }
+.hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 40; padding: 10px 16px; border-radius: 12px; background: var(--ink); color: var(--bg) }
+.skip:focus { top: 8px }
+
+/* ---------- the tool ---------- */
+
+.tool { display: grid; grid-template: auto minmax(0, 1fr) / minmax(350px, 31fr) minmax(0, 69fr); grid-template-areas: "intro see" "write see"; height: 100vh; height: 100svh; min-height: 620px }
+.intro { grid-area: intro }
+.write { grid-area: write }
+.see { grid-area: see }
+.intro, .write, .say, footer { background: var(--panel); color: var(--panel-ink) }
+
+.intro { padding: 14px var(--gut) 18px }
+.brand { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px }
+.logo { border-radius: 12px; margin-left: -4px }
+.logo .drop { fill: var(--accent) }
+nav { display: flex; gap: 4px; margin-right: -12px }
+nav a, nav button { display: inline-flex; align-items: center; padding: 0 12px; font-weight: 500; font-size: 16px; text-decoration: none }
+nav a:hover, nav button:hover { background: var(--veil) }
+.intro p { margin-top: 8px; color: var(--panel-soft); max-width: 34em }
+
+.write { display: flex; flex-direction: column }
+.tools { display: flex; align-items: center; gap: 6px; padding: 0 var(--gut) 10px }
+.tools .gap { flex: 1 }
+.tools button, .pick select { flex: none; background-color: var(--veil); font-weight: 500; font-size: 16px }
+.tools button:not(:disabled):hover, .pick select:hover { background-color: color-mix(in srgb, var(--panel-ink) 24%, transparent) }
+.tools .square { width: 44px; padding: 0; display: grid; place-items: center }
+.tools .square svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.pick { flex: 0 1 15em }
+.pick select { width: 100%; max-width: 15em; appearance: none; -webkit-appearance: none; padding: 0 38px 0 16px; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%); background-size: 6px 6px; background-position: right 21px center, right 15px center; background-repeat: no-repeat }
+.pick option { background: var(--bg); color: var(--ink) }
+
+.scroll { flex: 1; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--panel-ink) 40%, transparent) transparent }
+.sheet { position: relative; min-height: 100%; --left: calc(var(--gut) + 34px) }
+#shade, #text { font: 500 18px/32px Commissioner, system-ui, sans-serif; font-kerning: none; font-variant-ligatures: none; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: break-word; tab-size: 4; padding: 4px var(--gut) 40px var(--left); text-align: left }
+#shade { min-height: 100%; pointer-events: none }
+#text { position: absolute; inset: 0; width: 100%; height: 100%; display: block; margin: 0; resize: none; overflow: hidden; border: 0; border-radius: 0; background: none; color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--panel-ink); outline: 0 }
+#text::selection { background: color-mix(in srgb, var(--panel-ink) 28%, transparent) }
+.row { display: block; position: relative; min-height: 32px; margin: 0 calc(var(--gut) * -1) 0 calc(var(--left) * -1); padding: 0 var(--gut) 0 var(--left); transition: background-color .25s }
+.row.now { background: var(--lit) }
+.row i { position: absolute; left: calc(var(--gut) - 2px); top: 5px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: var(--lit); color: var(--panel-soft); font: 600 13px/22px Commissioner, system-ui, sans-serif; text-align: center; font-style: normal; letter-spacing: -.02em; transition: background-color .25s, color .25s }
+.row.now i { background: var(--drop); color: var(--on) }
+.row.bad { text-decoration: underline wavy var(--accent) 1.5px; text-underline-offset: 6px }
+.label, .comment { color: var(--panel-soft) }
+.icon, .setting { color: var(--accent) }
+.arrow { position: relative; color: transparent }
+.arrow.sign { color: var(--accent) }
+.arrow .shaft { position: absolute; left: -1px; top: 0; width: calc(100% - 1px); height: 100%; overflow: visible; fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round }
+
+.issues { padding: 0 var(--gut) 14px }
+.issues:empty { display: none }
+.issues button { display: block; width: 100%; text-align: left; padding: 9px 14px; margin-top: 6px; border-radius: 12px; background: var(--panel-ink); color: var(--panel); font-weight: 500; font-size: 16px; line-height: 1.35 }
+
+.chips { display: none }
+
+/* ---------- the picture ---------- */
+
+.see { display: flex; flex-direction: column; background: var(--bg) }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px 0 16px; position: relative; z-index: 3 }
+.looks { display: flex; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px } /* room for the ring of a pressed one */
+.looks button { flex: none; width: 44px; padding: 0; display: grid; place-items: center; border-radius: 50% }
+.looks svg { width: 32px; height: 32px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line); transition: transform .2s }
+.looks button:hover svg { transform: scale(1.08) }
+.looks [aria-pressed=true] svg { box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--drop) }
+.acts { display: flex; gap: 6px; flex: none }
+.holder { position: relative }
+.quiet { box-shadow: inset 0 0 0 1.5px var(--line) }
+.quiet:hover, .round:hover { background: color-mix(in srgb, var(--ink) 8%, transparent) }
+.main { background: var(--drop); color: var(--on); padding: 0 22px }
+.main:hover { background: color-mix(in srgb, var(--drop) 86%, var(--ink)) }
+
+.view { flex: 1; display: flex; flex-direction: column; position: relative; background: var(--bg); min-height: 0 }
+.stage { flex: 1; min-height: 0; display: grid; place-items: safe center; padding: 12px 20px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+.stage svg { flex: none }
+.stage svg .bg { stroke: none !important }
+.stage [data-box] { cursor: pointer }
+.stage [data-box]:hover rect { stroke: var(--drop); stroke-width: 3 }
+.empty { text-align: center; color: var(--text); display: grid; gap: 14px; justify-items: center }
+.caption { min-height: 27px; padding: 0 24px; text-align: center; color: var(--text); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2 }
+.caption b { color: var(--mark); margin-right: .5em }
+.player { display: flex; align-items: center; gap: 8px; padding: 6px 20px 14px 16px }
+.round { flex: none; width: 44px; padding: 0; border-radius: 50%; display: grid; place-items: center }
+.round svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+#play { background: var(--drop); color: var(--on) }
+#play .i-play { fill: currentColor }
+#play .i-pause { stroke-width: 3.4 }
+#play .i-play, .paused #play .i-pause, .i-out, .present .i-in { display: none }
+.paused #play .i-play, .present .i-out { display: block }
+.track { flex: 1; display: flex; align-items: center; gap: var(--gap, 4px); height: 44px; margin: 0 6px; border-radius: 8px; cursor: pointer; touch-action: none }
+.track i { flex: var(--w) 1 0; height: 6px; border-radius: 3px; background: var(--edge); overflow: hidden; transition: height .15s }
+.track:hover i { height: 10px; border-radius: 5px }
+.track i::before { content: ""; display: block; height: 100%; background: var(--drop); transform-origin: left; transform: scaleX(var(--p, 0)) }
+.only-present { display: none }
+
+/* ---------- on the whole screen ---------- */
+
+.present { overflow: hidden }
+.present .view { position: fixed; inset: 0; z-index: 30; height: auto; padding: max(12px, env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px) }
+.present .only-present { display: grid }
+.present .caption { font-size: clamp(20px, 2.6vw, 34px); line-height: 1.3; min-height: 1.3em; font-weight: 500; color: var(--ink) }
+.present .player { padding: 14px clamp(16px, 5vw, 72px) 22px }
+
+/* ---------- panels ---------- */
+
+.panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 10; width: 340px; padding: 8px; border-radius: 18px; background: var(--bg); color: var(--ink); box-shadow: 0 0 0 1.5px var(--edge), 0 24px 60px -16px rgb(0 0 0 / .45) }
+.panel.wide { width: 400px }
+.panel .do { display: block; width: 100%; padding: 10px 14px; text-align: left; line-height: 1.35 }
+.panel .do:hover, .panel .do:focus-visible { background: color-mix(in srgb, var(--drop) 11%, transparent) }
+.panel .do small { display: block; font-size: 15px; font-weight: 400; color: var(--text) }
+.panel hr { margin: 6px 14px; border: 0; border-top: 1.5px solid var(--edge) }
+.panel fieldset { border: 0; margin: 0; padding: 8px 10px }
+.panel legend { padding: 0 0 6px; font-weight: 600 }
+.seg { display: flex; gap: 2px; padding: 3px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent) }
+.seg button { flex: 1; padding: 0 6px; font-weight: 500; font-size: 16px; border-radius: 11px }
+.seg [aria-pressed=true] { background: var(--bg); box-shadow: 0 1px 4px rgb(0 0 0 / .25); font-weight: 600 }
+.panel .note { padding: 6px 12px 8px; font-size: 15px; color: var(--text); line-height: 1.4 }
+.busy { padding: 14px }
+.busy progress { display: block; width: 100%; height: 10px; margin: 12px 0; accent-color: var(--drop) }
+
+.box { top: auto; right: auto; left: 0; bottom: auto; padding: 14px }
+.box input { width: 100%; height: 44px; padding: 0 14px; font-size: 16px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink) }
+.box label { display: block; font-weight: 600; margin-bottom: 12px }
+.box label input { margin-top: 6px; font-weight: 400 }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 2px; max-height: 230px; overflow: auto; margin-top: 8px; overscroll-behavior: contain }
+.icons button { padding: 0; display: grid; place-items: center }
+.icons button:hover { background: color-mix(in srgb, var(--drop) 14%, transparent) }
+.icons [aria-pressed=true] { background: var(--drop); color: var(--on) }
+.icons svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round }
+.pair-of { display: flex; gap: 6px; margin-top: 10px }
+.pair-of button { flex: 1; box-shadow: inset 0 0 0 1.5px var(--line); font-weight: 500; font-size: 16px }
+
+.toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom, 0px)); translate: -50% 0; z-index: 50; display: flex; align-items: center; gap: 6px; max-width: min(560px, calc(100vw - 24px)); width: max-content; padding: 6px 8px 6px 20px; min-height: 56px; border-radius: 28px; background: var(--ink); color: var(--bg); box-shadow: 0 16px 40px -12px rgb(0 0 0 / .5); font-weight: 500; line-height: 1.35 }
+.toast span { padding: 6px 12px 6px 0 }
+.toast button { flex: none; border-radius: 22px; background: color-mix(in srgb, var(--bg) 18%, transparent) }
+.landing { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; background: color-mix(in srgb, var(--panel) 90%, transparent); color: var(--panel-ink); font-size: 32px; font-weight: 700; pointer-events: none }
+
+/* ---------- the rest of the page ---------- */
+
+.pair { display: grid; grid-template-columns: minmax(350px, 31fr) minmax(0, 69fr); scroll-margin-top: 0 }
+.say { padding: clamp(32px, 4.4vw, 68px) var(--gut); border-top: 1.5px solid var(--veil) }
+.say > div { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; position: sticky; top: clamp(32px, 4.4vw, 68px) }
+.say p { max-width: 33em; color: var(--panel-soft) }
+.say a, footer a { color: var(--panel-ink) }
+.show { padding: clamp(32px, 4.4vw, 68px) clamp(18px, 5vw, 80px); display: flex; flex-direction: column; justify-content: center; gap: 24px; border-top: 1.5px solid var(--edge); color: var(--text) }
+.show p, .show ol { max-width: 38em; width: 100%; margin-inline: auto }
+.show ol { padding-left: 1.3em }
+.show li { padding: 3px 0 3px 6px }
+.show li::marker { color: var(--drop); font-weight: 700 }
+.show b { color: var(--ink); font-weight: 600 }
+.show a { color: var(--ink) }
+.code { align-self: stretch; padding: 14px 18px; border-radius: 14px; background: var(--lit); color: var(--panel-ink); font: 500 17px/28px Commissioner, system-ui, sans-serif; white-space: pre-wrap; overflow-wrap: anywhere }
+.code.mono { font: 400 15px/25px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace }
+.code.line { white-space: pre; overflow-x: auto; overflow-wrap: normal; scrollbar-width: thin; scrollbar-color: var(--panel-soft) transparent }
+.code.tall { max-height: 330px; overflow: auto; scrollbar-width: thin; scrollbar-color: var(--panel-soft) transparent }
+.code .row { margin: 0; padding: 0; min-height: 28px; text-decoration: none }
+.copy { background: var(--panel-ink); color: var(--panel); padding: 0 22px }
+.copy:hover { background: var(--panel-soft) }
+.mini { display: grid; place-items: center }
+.mini svg { max-width: 100%; height: auto }
+.mini svg .bg { stroke: none !important }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5px; background: var(--edge); border-top: 1.5px solid var(--edge) }
+.eg { display: flex; flex-direction: column; background: var(--bg); padding: 22px; border-radius: 0; text-align: left; font-weight: 400; color: var(--text); line-height: 1.45; transition: background-color .15s }
+.eg:hover { background: color-mix(in srgb, var(--drop) 7%, var(--bg)) }
+.eg:focus-visible { outline-offset: -4px }
+.eg .code { align-self: flex-start; padding: 9px 14px; background: var(--panel); border-radius: 12px; font-size: 16px; line-height: 26px }
+.eg .code .row { min-height: 26px }
+.eg .mini { flex: 1; padding: 14px 0; width: 100% }
+
+footer { padding: clamp(32px, 4vw, 60px) var(--gut); display: grid; gap: 8px; border-top: 1.5px solid var(--veil); color: var(--panel-soft) }
+
+/* ---------- phones and narrow windows ---------- */
+
+@media (max-width: 899px) {
+  .tool { display: flex; flex-direction: column; height: auto; min-height: 0 }
+  .see { display: contents }
+  .intro { padding-bottom: 20px }
+  :root { --view: clamp(230px, 46svh, 460px); scroll-padding-top: calc(var(--view) + 64px) } /* nothing is scrolled to under the picture */
+  .view { order: 1; flex: none; position: sticky; top: 0; z-index: 6; height: var(--view); border-bottom: 1.5px solid var(--edge) }
+  .stage { padding: 10px 14px }
+  .caption { padding: 0 14px; font-size: 16px; -webkit-line-clamp: 1 }
+  .player { padding: 0 10px 6px }
+  .bar { order: 2; padding: 10px 14px; background: var(--bg); z-index: 5; flex-wrap: wrap }
+  .looks { flex: 1 0 100%; justify-content: space-between; margin: -3px -5px }
+  .acts { flex: 1 }
+  .holder { flex: 1; position: static }
+  .holder > button { width: 100% }
+  .write { order: 3; padding-top: 14px; min-height: 46svh }
+  .scroll { overflow: visible }
+  .panel, .panel.wide { position: fixed; inset: auto 8px max(8px, env(safe-area-inset-bottom, 0px)); width: auto; max-height: calc(100svh - 16px); overflow: auto; overscroll-behavior: contain; box-shadow: 0 0 0 1.5px var(--edge), 0 0 0 100vmax rgb(0 0 0 / .35); animation: rise .22s ease-out }
+  .bar:has(.panel:not([hidden])), .view:has(.panel:not([hidden])) { z-index: 9 }
+  .icons { max-height: 190px }
+  .pair { grid-template-columns: minmax(0, 1fr) }
+  .say > div { position: static }
+  .present .view { height: auto; border: 0 }
+  .present .caption { -webkit-line-clamp: 3 }
+}
+@media (pointer: coarse) {
+  .chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 var(--gut) 10px; scrollbar-width: none }
+  .chips button { flex: none; min-width: 44px; padding: 0 14px; background: var(--veil); font-weight: 500; font-size: 16px; white-space: nowrap }
+  .chips .arrow { width: 28px; display: inline-block; height: 20px; vertical-align: -4px }
+}
+@media (max-width: 899px) and (pointer: coarse) {
+  .writing { scroll-behavior: auto }
+  .writing .caption, .writing .player { display: none } /* leaves room for the keyboard */
+  .chips { position: sticky; top: var(--view); z-index: 4; background: var(--panel); padding-top: 8px }
+}
+@keyframes rise { from { translate: 0 30px; opacity: 0 } }
+@media (max-width: 560px) {
+  .grid { grid-template-columns: minmax(0, 1fr) }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .intro p { display: none }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+  *, ::before, ::after { transition: none !important; animation: none !important }
+}
+/* Someone who asked for less motion still gets it after pressing play. */
+.moving .stage .motion { display: inline !important }

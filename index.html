@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rhei living diagrams</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; img-src 'self' file: data: blob:; style-src 'self' file: 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Type arrows, get a living diagram. One animated SVG that plays in your README, on your website and in your docs. Free, open source, nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Type arrows, get a living diagram">
+<meta property="og:description" content="Rhei turns lines like “Customer -> Shop: buys” into an animated diagram that plays in your README. Free and open source.">
+<meta property="og:url" content="https://nxdpro.github.io/rhei/">
+<meta property="og:image" content="https://nxdpro.github.io/rhei/app/card.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="app/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app/app.css">
+</head>
+<body>
+<a class="skip" href="#text" data-el="Πήγαινε στο κείμενο">Go to the text</a>
+<main>
+
+<section class="tool" id="tool">
+  <header class="intro">
+    <div class="brand">
+      <a class="logo" href="#tool" aria-label="Rhei">
+        <svg id="logo" viewBox="0 0 116 50" width="116" height="50" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path pathLength="1" stroke="currentColor" stroke-width="5" stroke-dasharray="1" d="M4 45C10 45 14 38 16 30C17 25 18 22 20 22C22 22 21 27 25 27C28 27 31 24 33 24C35.5 24 34 30 33 35C32 41 33 45 37 45C45 45 53 24 54 12C54.5 6 49 5 48 12C47 20 46 34 45 45C47 34 52 25 58 25C63 25 61 33 60 38C59 43 61 45 64 45C71 45 80 37 80 30C80 23 70 24 69 34C68.5 41 72 45 78 45C86 45 91 36 93 27C91 35 89 45 95 45C101 45 105 42 111 38"><animate attributeName="stroke-dashoffset" dur="1.5s" values="1;0" keyTimes="0;1" calcMode="spline" keySplines=".45 0 .35 1"/></path>
+          <circle class="drop" r="4.4" transform="translate(95 13)"><animate attributeName="opacity" dur="1.95s" values="0;0"/></circle>
+          <circle class="drop runner" r="4.4" opacity="0"><animate attributeName="opacity" dur="1.95s" values="1;1"/><animateMotion dur="1.95s" calcMode="spline" keyPoints="0;.8934;1" keyTimes="0;.77;1" keySplines=".45 0 .35 1;.3 0 .4 1" path="M4 45C10 45 14 38 16 30C17 25 18 22 20 22C22 22 21 27 25 27C28 27 31 24 33 24C35.5 24 34 30 33 35C32 41 33 45 37 45C45 45 53 24 54 12C54.5 6 49 5 48 12C47 20 46 34 45 45C47 34 52 25 58 25C63 25 61 33 60 38C59 43 61 45 64 45C71 45 80 37 80 30C80 23 70 24 69 34C68.5 41 72 45 78 45C86 45 91 36 93 27C91 35 89 45 95 45C101 45 105 42 111 38C119 32 112 8 95 13"/></circle>
+        </svg>
+      </a>
+      <nav>
+        <button id="lang" type="button" lang="el" hidden>Ελληνικά</button>
+        <a href="https://github.com/nxdpro/rhei">GitHub</a>
+      </nav>
+    </div>
+    <h1 data-el="Γράψε βέλη, πάρε ένα ζωντανό διάγραμμα">Type arrows, get a living diagram</h1>
+    <p data-el="Κάθε γραμμή είναι ένα βέλος. Εικονίδια, διάταξη και κίνηση μπαίνουν μόνα τους.">Every line is an arrow. Icons, layout and motion come by themselves.</p>
+  </header>
+
+  <div class="write">
+    <div class="tools">
+      <label class="pick"><span class="hide" data-el="Παραδείγματα">Examples</span><select id="examples"></select></label>
+      <button id="open" type="button" data-el="Άνοιγμα" data-el-title="Αρχείο κειμένου, Mermaid ή εικόνα του Rhei" title="A text file, Mermaid, or a picture made with Rhei">Open</button>
+      <span class="gap"></span>
+      <button id="undo" type="button" class="square" aria-label="Undo" data-el-aria-label="Αναίρεση" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button id="redo" type="button" class="square" aria-label="Redo" data-el-aria-label="Επανάληψη" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5m5 5H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <input id="file" type="file" accept=".rhei,.txt,.md,.mmd,.mermaid,.svg,text/plain,image/svg+xml" hidden>
+    </div>
+    <div class="chips" id="chips" role="toolbar" aria-label="Quick typing" data-el-aria-label="Γρήγορο γράψιμο"></div>
+    <div class="scroll" id="scroll">
+      <div class="sheet">
+        <pre id="shade" aria-hidden="true"></pre>
+        <textarea id="text" aria-label="Your diagram as text" data-el-aria-label="Το διάγραμμά σου σε κείμενο" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" translate="no" wrap="soft"># Checkout
+
+Customer -> Shop: taps “Buy”
+Shop -> API: POST /orders
+API -> Postgres: save the order
+API -> Stripe: charge the card
+Stripe --> API: paid
+API -> Queue: order.paid
+Queue -> Email, Warehouse</textarea>
+      </div>
+    </div>
+    <div id="issues" class="issues" role="status"></div>
+  </div>
+
+  <div class="see" id="see">
+    <div class="bar">
+      <div class="looks" id="looks" role="group" aria-label="Look" data-el-aria-label="Εμφάνιση"></div>
+      <div class="acts">
+        <div class="holder">
+          <button id="motion" type="button" class="quiet" aria-expanded="false" aria-controls="motion-panel" data-el="Κίνηση">Motion</button>
+          <div id="motion-panel" class="panel" hidden></div>
+        </div>
+        <div class="holder">
+          <button id="save" type="button" class="main" aria-expanded="false" aria-controls="save-panel" data-el="Αποθήκευση">Save</button>
+          <div id="save-panel" class="panel wide" hidden></div>
+        </div>
+      </div>
+    </div>
+    <div class="view" id="view">
+    <div class="stage" id="stage"></div>
+    <p class="caption" id="caption"></p>
+    <div class="player" id="player">
+      <button id="play" type="button" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5.5v13a.8.8 0 0 0 1.2.7l10.5-6.5a.8.8 0 0 0 0-1.4L9.2 4.8A.8.8 0 0 0 8 5.5z"/></svg></button>
+      <button id="back" type="button" class="round only-present" aria-label="One step back" data-el-aria-label="Ένα βήμα πίσω"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <div id="track" class="track" role="slider" tabindex="0" aria-label="Step" data-el-aria-label="Βήμα" aria-valuemin="0"></div>
+      <button id="on" type="button" class="round only-present" aria-label="One step on" data-el-aria-label="Ένα βήμα μπροστά"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button id="present" type="button" class="round" aria-label="Present on the whole screen" data-el-aria-label="Παρουσίαση σε όλη την οθόνη"><svg viewBox="0 0 24 24"><path class="i-in" d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/><path class="i-out" d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="panel wide box" id="box" hidden></div>
+    </div>
+  </div>
+</section>
+
+<section class="pair" id="type">
+  <div class="say"><div>
+    <h2 data-el="Όσα μπορείς να γράψεις">Everything you can type</h2>
+    <p data-el="Αυτά είναι όλα. Πάτησε ένα παράδειγμα για να το ανοίξεις επάνω και να το αλλάξεις.">This is all of it. Press an example to open it above and change it.</p>
+    <p data-el="Μια γραμμή με @ αλλάζει κάτι σε όλη την εικόνα:">A line with @ changes something about the whole picture:</p>
+    <pre class="code" data-paint>@theme attic
+@direction down
+@play flow
+@speed slow
+@numbers off
+@icons off</pre>
+    <p data-el="Διαβάζει και Mermaid: επικόλλησε ένα flowchart, sequence ή state diagram και γίνεται βέλη.">It reads Mermaid too: paste a flowchart, a sequence or a state diagram and it turns into arrows.</p>
+  </div></div>
+  <div class="grid" id="examples-grid"></div>
+</section>
+
+<section class="pair" id="readme">
+  <div class="say"><div>
+    <h2 data-el="Βάλ’ το στο README σου">Put it in your README</h2>
+    <p data-el="Η εικόνα είναι ένα μόνο αρχείο SVG, χωρίς κώδικα μέσα. Κινείται μόνη της και κρατάει το κείμενο από το οποίο φτιάχτηκε: ρίξε την πίσω εδώ για να τη συνεχίσεις.">The picture is a single SVG file with no script in it. It moves by itself and carries the text it was made from: drop it back here to go on with it.</p>
+    <pre class="code line" id="readme-code" tabindex="0"></pre>
+    <button type="button" class="copy" data-copy="readme-code" data-el="Αντιγραφή">Copy</button>
+  </div></div>
+  <div class="show">
+    <div class="mini" data-flow="Rhei -> [folder] Your repository: checkout.svg
+Your repository -> README.md: one line
+README.md -> [users] Everyone: plays by itself" data-flow-el="Rhei -> [folder] Το repository σου: checkout.svg
+Το repository σου -> README.md: μία γραμμή
+README.md -> [users] Όλοι: παίζει μόνο του"></div>
+    <ol>
+      <li data-el="Πάτησε <b>Αποθήκευση</b> και μετά <b>Για το README μου</b>. Παίρνεις την εικόνα, και η γραμμή αντιγράφεται.">Press <b>Save</b>, then <b>For my README</b>. You get the picture, and the line is copied.</li>
+      <li data-el="Στο GitHub, στο repository σου: <b>Add file</b>, <b>Upload files</b>, ρίξε μέσα την εικόνα.">On GitHub, in your repository: <b>Add file</b>, <b>Upload files</b>, drop the picture in.</li>
+      <li data-el="Άνοιξε το README.md με το μολύβι, κάνε επικόλληση, πάτησε <b>Commit changes</b>.">Open README.md with the pencil, paste, press <b>Commit changes</b>.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="pair" id="ai">
+  <div class="say"><div>
+    <h2 data-el="Άσε το AI σου να γράψει τα βέλη">Let your AI write the arrows</h2>
+    <p data-el="Δώσε αυτές τις οδηγίες σε όποιο chat χρησιμοποιείς, πες του τι να ζωγραφίσει και φέρε την απάντηση εδώ.">Give these instructions to any chat, tell it what to draw, and bring the answer here.</p>
+    <pre class="code tall" id="ai-code" tabindex="0">Write a Rhei diagram. Rhei turns plain text into an animated picture.
+
+# Title goes on the first line
+One arrow per line, in the order things happen:
+From -> To: what moves
+To --> From: what comes back
+From -> One, Two, Three
+A <-> B
+A -> B -> C
+Name: a short note under the box
+
+Use one name for one thing, 1 to 3 words. Keep labels under 6 words and stay under 12 boxes. Icons are chosen from the names. Put "quotes" around a name that contains a comma, a colon or an arrow. No other syntax exists.
+
+Answer with the text in one code block and nothing else.
+
+Draw this: </pre>
+    <button type="button" class="copy" data-copy="ai-code" data-el="Αντιγραφή">Copy</button>
+  </div></div>
+  <div class="show">
+    <div class="mini" data-flow="You -> Your AI: “draw our login”
+Your AI -> Rhei: ten lines of arrows
+Rhei -> You: a picture that moves" data-flow-el="Εσύ -> Το AI σου: «ζωγράφισε το login»
+Το AI σου -> Rhei: δέκα γραμμές βέλη
+Rhei -> Εσύ: εικόνα που κινείται"></div>
+    <p data-el="Στο Claude Code γράψε <code>/plugin install rhei --marketplace nxdpro/rhei</code>. Από εκεί και πέρα φτιάχνει μόνο του τις εικόνες για τα έγγραφά σου. Τι του λέει, το βλέπεις στο <a href=&quot;https://github.com/nxdpro/rhei/blob/main/skills/rhei/SKILL.md&quot;>skills/rhei</a>.">In Claude Code, type <code>/plugin install rhei --marketplace nxdpro/rhei</code>. From then on it makes the pictures for your docs by itself. What it is told stands in <a href="https://github.com/nxdpro/rhei/blob/main/skills/rhei/SKILL.md">skills/rhei</a>.</p>
+  </div>
+</section>
+
+<section class="pair" id="code">
+  <div class="say"><div>
+    <h2 data-el="Σε σελίδα ή στο τερματικό">On a web page or in the terminal</h2>
+    <p data-el="Σε δική σου σελίδα, ό,τι γράφεις μέσα σε ένα <code>pre</code> γίνεται εικόνα:">On your own page, whatever stands in a <code>pre</code> becomes a picture:</p>
+    <pre class="code mono" id="site-code" tabindex="0">&lt;pre class="rhei"&gt;
+Customer -> Shop: buys
+&lt;/pre&gt;
+&lt;script src="https://nxdpro.github.io/rhei/rhei.js" data-run&gt;&lt;/script&gt;</pre>
+    <button type="button" class="copy" data-copy="site-code" data-el="Αντιγραφή">Copy</button>
+    <p data-el="Στο τερματικό ή σε CI, με Node 18 ή νεότερο:">In the terminal or in CI, with Node 18 or newer:</p>
+    <pre class="code mono" id="cli-code" tabindex="0">npx github:nxdpro/rhei checkout.rhei -o checkout.svg</pre>
+    <button type="button" class="copy" data-copy="cli-code" data-el="Αντιγραφή">Copy</button>
+  </div></div>
+  <div class="show">
+    <div class="mini" data-flow="[file] checkout.rhei -> Rhei: plain text
+Rhei -> [web] Your page, [git] Your docs, [screen] Your slides" data-flow-el="[file] checkout.rhei -> Rhei: απλό κείμενο
+Rhei -> [web] Η σελίδα σου, [git] Τα έγγραφά σου, [screen] Οι διαφάνειές σου"></div>
+    <p data-el="Όλη η μηχανή είναι ένα αρχείο, το <a href=&quot;https://github.com/nxdpro/rhei/blob/main/rhei.js&quot;>rhei.js</a>, χωρίς εξαρτήσεις. Αυτή η σελίδα δεν στέλνει πουθενά όσα γράφεις.">The whole engine is one file, <a href="https://github.com/nxdpro/rhei/blob/main/rhei.js">rhei.js</a>, with no dependencies. This page never sends what you type anywhere.</p>
+  </div>
+</section>
+
+</main>
+<footer>
+  <p data-el="Το «ρει» είναι από το «τα πάντα ρει». Δωρεάν και ανοιχτό, με άδεια <a href=&quot;https://github.com/nxdpro/rhei/blob/main/LICENSE&quot;>MIT</a>.">Rhei is Greek for “it flows”, as in panta rhei, everything flows. Free and open under the <a href="https://github.com/nxdpro/rhei/blob/main/LICENSE">MIT license</a>.</p>
+  <p data-el="Εικονίδια από το <a href=&quot;https://lucide.dev&quot;>Lucide</a>. Γράμματα <a href=&quot;https://github.com/kosbarts/Commissioner&quot;>Commissioner</a> του Κώστα Μπαρτσώκα.">Icons from <a href="https://lucide.dev">Lucide</a>. Set in <a href="https://github.com/kosbarts/Commissioner">Commissioner</a> by Kostas Bartsokas.</p>
+</footer>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="landing" class="landing" hidden><p data-el="Άφησέ το εδώ">Drop it here</p></div>
+<script src="rhei.js"></script>
+<script src="app/gif.js"></script>
+<script src="app/app.js"></script>
+</body>
+</html>
